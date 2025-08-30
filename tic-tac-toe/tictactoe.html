@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #111;
+      font-family: sans-serif;
+    }
+
+    .game {
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      grid-template-rows: repeat(3, 120px);
+      gap: 10px;
+    }
+
+    .cell {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      font-size: 3rem;
+      color: white;
+      position: relative;
+    }
+
+    .cell.x::before,
+    .cell.o::before {
+      content: "";
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle at top left,
+        rgba(0, 200, 255, 1),
+        rgba(0, 200, 255, 0));
+      border: 4px solid rgba(0, 200, 255, 0.9);
+    }
+
+    .cell.x::before {
+      background: radial-gradient(circle at top left,
+        rgba(255, 50, 150, 1),
+        rgba(255, 50, 150, 0));
+      border: 4px solid rgba(255, 50, 150, 0.9);
+    }
+
+    .status {
+      margin-top: 20px;
+      text-align: center;
+      color: #fff;
+      font-size: 1.2rem;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ff3296, #00c8ff);
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="game" id="game"></div>
+    <div class="status" id="status">Player X's turn</div>
+    <button onclick="restartGame()">Restart</button>
+  </div>
+
+  <script>
+    const gameEl = document.getElementById("game");
+    const statusEl = document.getElementById("status");
+    let currentPlayer = "x";
+    let board = Array(9).fill(null);
+
+    function createBoard() {
+      gameEl.innerHTML = "";
+      board.forEach((_, i) => {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index = i;
+        cell.addEventListener("click", handleClick);
+        gameEl.appendChild(cell);
+      });
+    }
+
+    function handleClick(e) {
+      const idx = e.target.dataset.index;
+      if (board[idx]) return;
+      board[idx] = currentPlayer;
+      e.target.classList.add(currentPlayer);
+
+      if (checkWin(currentPlayer)) {
+        statusEl.textContent = `Player ${currentPlayer.toUpperCase()} wins!`;
+        gameEl.querySelectorAll(".cell").forEach(c => c.removeEventListener("click", handleClick));
+        return;
+      }
+
+      if (board.every(c => c)) {
+        statusEl.textContent = "It's a draw!";
+        return;
+      }
+
+      currentPlayer = currentPlayer === "x" ? "o" : "x";
+      statusEl.textContent = `Player ${currentPlayer.toUpperCase()}'s turn`;
+    }
+
+    function checkWin(player) {
+      const wins = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      return wins.some(combo => combo.every(i => board[i] === player));
+    }
+
+    function restartGame() {
+      board = Array(9).fill(null);
+      currentPlayer = "x";
+      statusEl.textContent = "Player X's turn";
+      createBoard();
+    }
+
+    createBoard();
+  </script>
+</body>
+</html>
